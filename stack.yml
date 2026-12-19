@@ -4,8 +4,8 @@
 # Description: Spoke module manifest for VPN-protected torrenting stack
 # Author: Matt Barham
 # Created: 2026-02-13
-# Modified: 2026-04-21
-# Version: 1.0.1
+# Modified: 2026-12-18
+# Version: 1.1.0
 # Host: Your Server
 # ==============================================================================
 # Type: Module Manifest
@@ -46,6 +46,7 @@ env:
     - QSTICKY_IMAGE
     - SLSKD_IMAGE
     - GLUETUN_IP
+    - GLUETUN_SLSKD_IP
     - QBITTORRENT_IP
     - QSTICKY_IP
     - QBITTORRENT_WEB_UI_PORT
@@ -58,6 +59,8 @@ env:
 
 secrets:
   - name: proton_vpn_wireguard_private_key
+    required: true
+  - name: proton_vpn_wireguard_private_key_slskd
     required: true
   - name: qbittorrent_pass
     required: true

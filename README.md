@@ -7,8 +7,8 @@ README.md - spoke-torrenting module documentation
 Description: VPN-protected torrenting and direct download Spoke module
 Author: Matt Barham
 Created: 2026-02-13
-Modified: 2026-11-25
-Version: 1.0.3
+Modified: 2026-12-18
+Version: 1.1.0
 ==============================================================================
 Document Type: Reference
 Audience: Developer
@@ -24,17 +24,41 @@ Spoke module for VPN-protected torrenting and direct download.
 
 | Service      | Description                    | Port  | Network            |
 |--------------|--------------------------------|-------|--------------------|
-| gluetun      | WireGuard VPN tunnel           | 8000  | troxy              |
-| qbittorrent  | Torrent client (VPN routed)    | 8080  | container:gluetun  |
-| qsticky      | VPN killswitch for qBittorrent | -     | troxy              |
-| slskd        | Soulseek P2P client (VPN)      | 5030  | container:gluetun  |
+| gluetun        | WireGuard VPN tunnel (qBittorrent) | 8000  | troxy                    |
+| qbittorrent    | Torrent client (VPN routed)        | 8080  | container:gluetun        |
+| qsticky        | VPN killswitch for qBittorrent     | -     | troxy                    |
+| gluetun-slskd  | WireGuard VPN tunnel (slskd)       | 8000  | troxy                    |
+| slskd          | Soulseek P2P client (VPN)          | 5030  | container:gluetun-slskd  |
 
 ## Prerequisites
 
 - Spoke hub deployed with `troxy` network
 - Traefik available as a hub service
-- ProtonVPN WireGuard private key in secrets
+- Two ProtonVPN WireGuard private keys in secrets, one per tunnel: a config
+  with NAT-PMP port forwarding enabled for each. Proton forwards one port per
+  config, so qBittorrent and slskd need separate tunnels.
+- A Gluetun control-server auth config for each tunnel at
+  `appdata/gluetun/auth/config.toml` and `appdata/gluetun-slskd/auth/config.toml`
 - `/dev/net/tun` device available on host
+
+## slskd VPN integration
+
+slskd can follow its tunnel's forwarded port by polling the Gluetun control
+server (`GET /v1/publicip/ip` and `GET /v1/portforward`). Allow those two
+routes for a role in the `gluetun-slskd` auth config, then enable it in
+slskd's own config file (slskd 0.26.2 uses the key `integrations`):
+
+```yaml
+integrations:
+  vpn:
+    enabled: true
+    port_forwarding: true
+    gluetun:
+      url: http://127.0.0.1:8000
+      api_key: <role api key>
+```
+
+Proton assigns a new forwarded port on every reconnect; slskd then rebinds to it.
 
 ## Quick Start
 
@@ -53,6 +77,7 @@ docker compose up -d
 | `QSTICKY_IMAGE`               | `ghcr.io/monstermuffin/qsticky:2.4.3`         | qSticky image             |
 | `SLSKD_IMAGE`                 | `slskd/slskd:0.26.2`                         | Soulseek image            |
 | `GLUETUN_IP`                  | `192.168.35.80`                               | Gluetun static IP         |
+| `GLUETUN_SLSKD_IP`            | `192.168.35.79`                               | slskd tunnel static IP    |
 | `QSTICKY_IP`                  | `192.168.35.81`                               | qSticky static IP         |
 | `QBITTORRENT_WEB_UI_PORT`     | `6611`                                        | qBittorrent web UI port   |
 | `GLUETUN_CONTROL_SERVER_PORT` | `6612`                                        | Gluetun control port      |
@@ -62,9 +87,10 @@ docker compose up -d
 ## Architecture
 
 ```
-Internet ─── WireGuard VPN ─── gluetun ─┬── qbittorrent (container network)
-                                         └── slskd (container network)
-                             qsticky ──── monitors gluetun + qbittorrent
+Internet ─── WireGuard VPN ─── gluetun ───────── qbittorrent (container network)
+                                qsticky ───── monitors gluetun + qbittorrent
+
+Internet ─── WireGuard VPN ─── gluetun-slskd ─── slskd (container network)
 ```
 
 ## References
