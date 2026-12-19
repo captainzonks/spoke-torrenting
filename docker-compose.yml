@@ -5,13 +5,13 @@
 # Author: Matt Barham
 # Created: 2026-02-13
 # Modified: 2026-12-18
-# Version: 2.0.0
+# Version: 3.0.0
 # Host: Your Server
 # ==============================================================================
 # Component: module: torrenting
 # Config Sources: base.env + .env.example + modules.yml overrides → .env (generated)
-# Security: VPN killswitch via gluetun (one tunnel per client: qBittorrent and
-#           slskd each get their own Proton forwarded port), non-root where possible
+# Security: VPN killswitch via gluetun-qbit and gluetun-slskd (one tunnel per
+#           client, each with its own Proton forwarded port), non-root where possible
 # ==============================================================================
 # Container Images:
 #   See modules/torrenting/.env.example for complete image paths and versions
@@ -72,13 +72,13 @@ secrets:
 
 services:
   #======================================
-  # GLUETUN - VPN Tunnel
+  # GLUETUN-QBIT - VPN Tunnel for qBittorrent
   #======================================
-  gluetun:
+  gluetun-qbit:
     <<: [*ssl, *log_small]
     image: ${GLUETUN_IMAGE}
-    hostname: gluetun
-    container_name: gluetun
+    hostname: gluetun-qbit
+    container_name: gluetun-qbit
     restart: on-failure
     init: true
 
@@ -94,7 +94,7 @@ services:
 
     networks:
       troxy:
-        ipv4_address: ${GLUETUN_IP}
+        ipv4_address: ${GLUETUN_QBIT_IP}
 
     ports:
       - ${QBITTORRENT_WEB_UI_PORT}:8080
@@ -120,8 +120,8 @@ services:
       - SERVER_COUNTRIES=United States
 
     volumes:
-      - ${APPDATA_DIR}/gluetun/:/gluetun/:rw
-      - ${APPDATA_DIR}/gluetun/auth/config.toml:/gluetun/auth/config.toml:ro
+      - ${APPDATA_DIR}/gluetun-qbit/:/gluetun/:rw
+      - ${APPDATA_DIR}/gluetun-qbit/auth/config.toml:/gluetun/auth/config.toml:ro
       - ${LOCALTIME}:/etc/localtime:ro
 
     tmpfs:
@@ -146,10 +146,10 @@ services:
     cpus: 2.0
 
     depends_on:
-      gluetun:
+      gluetun-qbit:
         condition: service_healthy
 
-    network_mode: "container:gluetun"
+    network_mode: "container:gluetun-qbit"
 
     sysctls:
       - net.ipv4.conf.all.src_valid_mark=1
@@ -211,7 +211,7 @@ services:
         ipv4_address: ${QSTICKY_IP}
 
     depends_on:
-      gluetun:
+      gluetun-qbit:
         condition: service_healthy
       qbittorrent:
         condition: service_healthy
@@ -242,11 +242,11 @@ services:
 
     environment:
       - TZ=${TZ}
-      - QBITTORRENT_HOST=gluetun
+      - QBITTORRENT_HOST=gluetun-qbit
       - QBITTORRENT_PORT=8080
       - QBITTORRENT_USER=admin
       - QBITTORRENT_HTTPS=false
-      - GLUETUN_HOST=gluetun
+      - GLUETUN_HOST=gluetun-qbit
       - GLUETUN_PORT=8000
       - GLUETUN_AUTH_TYPE=apikey
       - CHECK_INTERVAL=30
