@@ -8,7 +8,7 @@ Description: VPN-protected torrenting and direct download Spoke module
 Author: Matt Barham
 Created: 2026-02-13
 Modified: 2026-12-18
-Version: 2.0.0
+Version: 3.0.0
 ==============================================================================
 Document Type: Reference
 Audience: Developer
@@ -24,8 +24,8 @@ Spoke module for VPN-protected torrenting and direct download.
 
 | Service      | Description                    | Port  | Network            |
 |--------------|--------------------------------|-------|--------------------|
-| gluetun        | WireGuard VPN tunnel (qBittorrent) | 8000  | troxy                    |
-| qbittorrent    | Torrent client (VPN routed)        | 8080  | container:gluetun        |
+| gluetun-qbit   | WireGuard VPN tunnel (qBittorrent) | 8000  | troxy                    |
+| qbittorrent    | Torrent client (VPN routed)        | 8080  | container:gluetun-qbit   |
 | qsticky        | VPN killswitch for qBittorrent     | -     | troxy                    |
 | gluetun-slskd  | WireGuard VPN tunnel (slskd)       | 8000  | troxy                    |
 | slskd          | Soulseek P2P client (VPN)          | 5030  | container:gluetun-slskd  |
@@ -41,7 +41,7 @@ Spoke module for VPN-protected torrenting and direct download.
   qBittorrent and slskd need separate tunnels. Each file holds the bare key
   with no trailing newline.
 - A Gluetun control-server auth config for each tunnel at
-  `appdata/gluetun/auth/config.toml` and `appdata/gluetun-slskd/auth/config.toml`
+  `appdata/gluetun-qbit/auth/config.toml` and `appdata/gluetun-slskd/auth/config.toml`
 - `/dev/net/tun` device available on host
 
 ## slskd VPN integration
@@ -79,7 +79,7 @@ docker compose up -d
 | `QBITTORRENT_IMAGE`           | `ghcr.io/hotio/qbittorrent:release-5.3.1`    | qBittorrent image         |
 | `QSTICKY_IMAGE`               | `ghcr.io/monstermuffin/qsticky:2.4.3`         | qSticky image             |
 | `SLSKD_IMAGE`                 | `slskd/slskd:0.26.2`                         | Soulseek image            |
-| `GLUETUN_IP`                  | `192.168.35.80`                               | Gluetun static IP         |
+| `GLUETUN_QBIT_IP`             | `192.168.35.80`                               | qBittorrent tunnel IP     |
 | `GLUETUN_SLSKD_IP`            | `192.168.35.79`                               | slskd tunnel static IP    |
 | `QSTICKY_IP`                  | `192.168.35.81`                               | qSticky static IP         |
 | `QBITTORRENT_WEB_UI_PORT`     | `6611`                                        | qBittorrent web UI port   |
@@ -90,8 +90,8 @@ docker compose up -d
 ## Architecture
 
 ```
-Internet ─── WireGuard VPN ─── gluetun ───────── qbittorrent (container network)
-                                qsticky ───── monitors gluetun + qbittorrent
+Internet ─── WireGuard VPN ─── gluetun-qbit ──── qbittorrent (container network)
+                                qsticky ───── monitors gluetun-qbit + qbittorrent
 
 Internet ─── WireGuard VPN ─── gluetun-slskd ─── slskd (container network)
 ```
