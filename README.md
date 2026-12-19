@@ -8,7 +8,7 @@ Description: VPN-protected torrenting and direct download Spoke module
 Author: Matt Barham
 Created: 2026-02-13
 Modified: 2026-12-18
-Version: 1.1.0
+Version: 2.0.0
 ==============================================================================
 Document Type: Reference
 Audience: Developer
@@ -34,9 +34,12 @@ Spoke module for VPN-protected torrenting and direct download.
 
 - Spoke hub deployed with `troxy` network
 - Traefik available as a hub service
-- Two ProtonVPN WireGuard private keys in secrets, one per tunnel: a config
-  with NAT-PMP port forwarding enabled for each. Proton forwards one port per
-  config, so qBittorrent and slskd need separate tunnels.
+- Two ProtonVPN WireGuard private keys in secrets, one per tunnel
+  (`proton_vpn_wireguard_private_key_qbittorrent` and
+  `proton_vpn_wireguard_private_key_slskd`): a config with NAT-PMP port
+  forwarding enabled for each. Proton forwards one port per config, so
+  qBittorrent and slskd need separate tunnels. Each file holds the bare key
+  with no trailing newline.
 - A Gluetun control-server auth config for each tunnel at
   `appdata/gluetun/auth/config.toml` and `appdata/gluetun-slskd/auth/config.toml`
 - `/dev/net/tun` device available on host

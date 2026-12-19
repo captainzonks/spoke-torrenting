@@ -5,7 +5,7 @@
 # Author: Matt Barham
 # Created: 2026-02-13
 # Modified: 2026-12-18
-# Version: 1.1.0
+# Version: 2.0.0
 # Host: Your Server
 # ==============================================================================
 # Type: Module Manifest
@@ -58,7 +58,7 @@ env:
     - MUSIC_DIR
 
 secrets:
-  - name: proton_vpn_wireguard_private_key
+  - name: proton_vpn_wireguard_private_key_qbittorrent
     required: true
   - name: proton_vpn_wireguard_private_key_slskd
     required: true
