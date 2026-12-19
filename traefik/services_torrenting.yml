@@ -4,8 +4,8 @@
 # Description: Traefik dynamic service definitions for the torrenting module
 # Author: Matt Barham
 # Created: 2026-02-13
-# Modified: 2026-04-21
-# Version: 1.0.1
+# Modified: 2026-12-18
+# Version: 1.1.0
 # Host: Your Server
 # ==============================================================================
 # Type: Traefik Dynamic Config (services)
@@ -22,4 +22,4 @@ http:
     slskd-svc:
       loadBalancer:
         servers:
-          - url: http://gluetun:5030
+          - url: http://gluetun-slskd:5030
